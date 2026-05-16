@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package calculator;
+
+// ─── Mensagens de requisição ───────────────────────────────────────────────
+
+message DoisNumeros {
+  double a = 1;
+  double b = 2;
+}
+
+message UmNumero {
+  double valor = 1;
+}
+
+message Potencia {
+  double base     = 1;
+  double expoente = 2;
+}
+
+// ─── Mensagens de resposta ─────────────────────────────────────────────────
+
+message Resultado {
+  double valor  = 1;
+  string erro   = 2;   // vazio se não houver erro
+}
+
+message ResultadoTabuada {
+  int32  multiplicador = 1;
+  double resultado     = 2;
+}
+
+// ─── Serviço ───────────────────────────────────────────────────────────────
+
+service Calculadora {
+  // Operações Unary
+  rpc Somar               (DoisNumeros) returns (Resultado);
+  rpc Subtrair            (DoisNumeros) returns (Resultado);
+  rpc Multiplicar         (DoisNumeros) returns (Resultado);
+  rpc Dividir             (DoisNumeros) returns (Resultado);
+  rpc CalcularPotencia    (Potencia)    returns (Resultado);
+  rpc CalcularRaizQuadrada(UmNumero)    returns (Resultado);
+
+  // Client Streaming: recebe N números e devolve a soma total
+  rpc SomarStream (stream UmNumero) returns (Resultado);
+
+  // Server Streaming: recebe um número e devolve tabuada de 1 a 10
+  rpc GerarTabuada (UmNumero) returns (stream ResultadoTabuada);
+
+  // Bidirectional Streaming: recebe números e devolve médias parciais
+  rpc CalcularMediaMovel (stream UmNumero) returns (stream Resultado);
+}
